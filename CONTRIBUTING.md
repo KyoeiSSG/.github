@@ -45,7 +45,7 @@ GitHub の機能で表せることは、本文に書かず、GitHub の機能で
 |---|---|
 | 種類 | Issue Type |
 | 親子 | Relationships の Parent issue（サブ Issue） |
-| PR との紐付け | Development 欄（PR の本文の `Closes #番号` で紐付く） |
+| PR との紐付け | Development 欄 |
 | 着手の順番（A が済まないと B に着手できない） | Relationships の Blocked by / Blocking |
 | 入れるリリース | マイルストーン |
 
@@ -102,8 +102,8 @@ PR 1 本に収まらない Issue は、子 Issue（サブ Issue）に分けま�
    git push -u origin 2/common-dev-flow
    ```
 
-2. ドラフト PR を作り、関連 Issue・対応方針・影響範囲・完了条件を書きます。
-   - 関連 Issue は `Closes #番号` で書きます。PR が Issue の Development 欄に紐付き、マージで Issue が閉じます（`#番号` だけでは閉じません）。複数あるときは、`Closes #1` `Closes #2` のように 1 つずつ書きます（`Closes #1, #2` では 1 つ目しか閉じません）。
+2. ドラフト PR を作り、対応方針・影響範囲・完了条件を書きます。
+   - Issue とは Development 欄で紐付けます。本文に関連 Issue は書きません。
    - 完了条件は、`- [ ]` のチェックリストで書きます。
 3. ドラフトの間に、対応方針と完了条件を検討します。決まったことは PR に残します。
 
@@ -112,7 +112,6 @@ PR 1 本に収まらない Issue は、子 Issue（サブ Issue）に分けま�
 - 作業ブランチの PR のマージ先は、リポジトリの既定のブランチにします。
 - 既定でないブランチへの PR は、スタック PR（他の作業ブランチをマージ先にする PR）にします。スタックの大元の PR のマージ先は、既定のブランチにします。
 - 長く使うブランチどうしのマージ（リリースなど）は、リポジトリごとのブランチの構成で決めます。
-- マージ先が既定のブランチでない PR では、本文の `Closes #番号` で Issue が紐付きません。Issue の Development 欄から、手で PR を紐付けます。
 
 ### レビュー依頼とマージ
 
