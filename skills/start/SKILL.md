@@ -1,6 +1,6 @@
 ---
 name: start
-description: KyoeiSSG の共通の開発フローに沿って、Issue の作業に着手する。マイルストーンの確認、Issue に紐付いた作業ブランチ、空のコミット、ドラフト PR、Issue との紐付けの確認までを行う。「着手して」「対応開始」「この Issue の作業を始めて」「ブランチを切って」「ドラフト PR を作って」と言われたときに使う。
+description: KyoeiSSG の共通の開発フローに沿って、Issue の作業に着手する。マイルストーンと予定日（Issue Field）の確認、Issue に紐付いた作業ブランチ、空のコミット、ドラフト PR、Issue との紐付けの確認までを行う。PR がない Issue では、実績の日付（Issue Field）を扱う。「着手して」「対応開始」「この Issue の作業を始めて」「ブランチを切って」「ドラフト PR を作って」と言われたときに使う。
 ---
 
 # 着手（作業ブランチとドラフト PR）
@@ -9,7 +9,7 @@ description: KyoeiSSG の共通の開発フローに沿って、Issue の作業�
 
 ```
 1. 決まりを読む
-2. Issue を確かめる（子 Issue か・マイルストーン・既にあるブランチ）
+2. Issue を確かめる（子 Issue か・マイルストーン・予定日・既にあるブランチ）
 3. 作成元とブランチ名を決める → 確認
 4. Issue に紐付く方法で、作業ブランチを作る
 5. 空のコミットを push する
@@ -21,7 +21,7 @@ description: KyoeiSSG の共通の開発フローに沿って、Issue の作業�
 
 このスキルには手順だけを書いています。決まりは書き写していないので、始める前に次を読みます。
 
-- 共通の決まり: このプラグインの `${CLAUDE_PLUGIN_ROOT}/CONTRIBUTING.md` の「マイルストーン」「ブランチ」「Pull Request」（読めなければ https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md ）
+- 共通の決まり: このプラグインの `${CLAUDE_PLUGIN_ROOT}/CONTRIBUTING.md` の「予定日と実績」「マイルストーン」「ブランチ」「Pull Request」（読めなければ https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md ）
 - リポジトリごとに決める項目: 作業するリポジトリの AGENTS.md / CLAUDE.md と、そこから参照される文書（README など）の、ブランチの構成・マイルストーン・PR
 
 リポジトリの文書に項目が見つからないときは、推測で決めずにユーザーに確認します。リポジトリの文書と共通の決まりが食い違うときは、どちらかに黙って従わず、食い違いを伝えて確認します。
@@ -40,6 +40,8 @@ gh api repos/{owner}/{repo}/issues/<番号> \
 | 閉じている | 止めて報告する |
 | 子 Issue がある（`sub_issues` が 1 以上） | 親 Issue なので、ブランチと PR は作らない。どの子 Issue に着手するかを確認する |
 | マイルストーンがない | 候補を見せて、付けるかを確認する（遅くとも着手するときに付ける決まり）。リポジトリにマイルストーンが 1 つもなければ、付けずに進め、報告に書く |
+| 予定日（Issue Field の `Start date`・`Target date`）がない | 開始予定日と完了予定日を確認して入れる（遅くとも着手するときに入れる決まり）。開始予定日の候補は今日 |
+| リポジトリの外の作業（設定の変更など）だけで閉じる、PR がない Issue | 作業ブランチと PR を作らない（手順 3〜7 を飛ばす）。作業を始める日を `Actual start date` に入れ、作業を終えたら `Actual end date` を入れて Issue を閉じるよう、報告に書く |
 | 既に作業ブランチ・PR がある | 新しく作らずに報告する |
 
 ```bash
@@ -47,11 +49,28 @@ gh api repos/{owner}/{repo}/issues/<番号> \
 gh api 'repos/{owner}/{repo}/milestones?state=open' --jq '.[] | "\(.number)\t\(.title)"'
 gh api -X PATCH repos/{owner}/{repo}/issues/<番号> -F milestone=<マイルストーンの番号> --jq .milestone.title
 
+# 予定日・実績の日付（Issue Field の値）
+gh api repos/{owner}/{repo}/issues/<番号>/issue-field-values -H 'X-GitHub-Api-Version: 2026-03-10'
+
+# 組織の Issue Field の ID と名前（値を入れるときに使う）
+gh api orgs/{owner}/issue-fields -H 'X-GitHub-Api-Version: 2026-03-10' --jq '.[] | "\(.id)\t\(.name)"'
+
+# Issue Field に値を入れる（指定したフィールドだけが変わる。PUT はすべての値を置き換えるので使わない）
+gh api -X POST repos/{owner}/{repo}/issues/<番号>/issue-field-values \
+  -H 'X-GitHub-Api-Version: 2026-03-10' --input - <<'JSON'
+{"issue_field_values": [
+  {"field_id": <Start date の ID>, "value": "YYYY-MM-DD"},
+  {"field_id": <Target date の ID>, "value": "YYYY-MM-DD"}
+]}
+JSON
+
 # 既にあるブランチ・PR
 git ls-remote --heads origin '<番号>/*'
 gh api 'repos/{owner}/{repo}/issues/<番号>/timeline?per_page=100' \
   --jq '.[] | select(.event == "connected" or .event == "cross-referenced") | "\(.event)\t\(.source.issue.html_url // "")"'
 ```
+
+- 組織の Issue Field を読めない・値を入れられない（拒否される）環境では、ユーザーに、Issue のサイドバーの Issue Field から入れてもらいます。
 
 ## 3. 作成元とブランチ名を決める
 
@@ -62,7 +81,7 @@ gh api 'repos/{owner}/{repo}/issues/<番号>/timeline?per_page=100' \
 依頼で決まっていないものを、まとめて見せて確認します。
 
 ```text
-Issue: #<番号> <タイトル>（マイルストーン: <名前>）
+Issue: #<番号> <タイトル>（マイルストーン: <名前>、予定日: <開始>〜<完了>）
 ブランチ名: <番号>/<説明>
 作成元（PR のマージ先）: <ブランチ>
 ```
@@ -146,7 +165,7 @@ gh api 'repos/{owner}/{repo}/issues/<番号>/timeline?per_page=100' \
 
 報告すること:
 
-- ブランチ名・作成元・PR の URL・Issue との紐付け・マイルストーン
+- ブランチ名・作成元・PR の URL・Issue との紐付け・マイルストーン・予定日
 - 次にすること: ドラフトのうちに、対応方針の「決めること」と完了条件を、ユーザーと決めます。決まったことは、PR の本文に「決めたこと」として、日付と選ばなかった案も添えて残します（`CONTRIBUTING.md` の「決めたことの残し方」）。
 
 ## やらないこと
@@ -156,4 +175,6 @@ gh api 'repos/{owner}/{repo}/issues/<番号>/timeline?per_page=100' \
 - 同じ名前のブランチを上書きする
 - PR の本文に関連 Issue を書く
 - PR にマイルストーンを付ける
+- 親 Issue に予定日を入れる
+- PR がある Issue に、実績の日付（`Actual start date`・`Actual end date`）を入れる（実績は PR で表す）
 - ドラフトでない PR を作る（Ready for review は `ready`）

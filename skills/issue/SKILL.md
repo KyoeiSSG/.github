@@ -1,6 +1,6 @@
 ---
 name: issue
-description: KyoeiSSG の共通の開発フローに沿って、GitHub の Issue を起票する。「Issue にして」「起票して」「課題として残して」と言われたとき、Issue のない作業に手を付けようとしていると気づいたとき、PR 1 本に収まらない Issue を子 Issue に分けるときに使う。重複の確認、Issue Type、本文の 4 つの見出し、親子・Blocked by・マイルストーンを扱う。
+description: KyoeiSSG の共通の開発フローに沿って、GitHub の Issue を起票する。「Issue にして」「起票して」「課題として残して」と言われたとき、Issue のない作業に手を付けようとしていると気づいたとき、PR 1 本に収まらない Issue を子 Issue に分けるときに使う。重複の確認、Issue Type、本文の 4 つの見出し、親子・Blocked by・マイルストーン・予定日（Issue Field）を扱う。
 ---
 
 # Issue の起票
@@ -87,6 +87,7 @@ gh api -X GET search/issues -F q='repo:{owner}/{repo} is:issue <キーワード>
 | 親 Issue | 子 Issue なら、その親 |
 | Blocked by | 先に済まないと着手できない Issue。親子にはしない |
 | マイルストーン | 入れるリリースが決まっていれば、子 Issue（親がなければその Issue）に付ける。親 Issue には付けない。決まっていなければ、着手するとき（`start`）に付ける |
+| 予定日（Issue Field の `Start date`・`Target date`） | マイルストーンを付けるなら、子 Issue（親がなければその Issue）に入れる（`CONTRIBUTING.md` の「予定日と実績」）。親 Issue には入れない。決まっていなければ、着手するとき（`start`）に入れる |
 | ラベル | リポジトリの文書で決めた、補助の分類だけ。種類には使わない |
 | Projects | リポジトリの文書に従う（Auto-add to project で追加されるなら、何もしない） |
 
@@ -102,7 +103,7 @@ gh api 'repos/{owner}/{repo}/milestones?state=open' \
 
 ```text
 1. [Task] <タイトル>
-   親: #<番号> / Blocked by: #<番号> / マイルストーン: <名前> / ラベル: なし
+   親: #<番号> / Blocked by: #<番号> / マイルストーン: <名前> / 予定日: <開始>〜<完了> / ラベル: なし
    本文:
    <全文>
 ```
@@ -132,7 +133,29 @@ gh api repos/{owner}/{repo}/issues/<番号>/dependencies/blocked_by -F issue_id=
 ```
 
 - Issue の id は `gh api repos/{owner}/{repo}/issues/<番号> --jq .id` で分かります。
-- 起票したら、番号・URL・Issue Type・親・Blocked by・マイルストーンを一覧で報告します。Issue Type が付いていなければ（`type` が `null`）、そのことも報告します。
+
+予定日は、起票した後に Issue Field に入れます。Issue Field は組織のものなので、ID を組織から取ります。
+
+```bash
+# 組織の Issue Field の ID と名前
+gh api orgs/{owner}/issue-fields -H 'X-GitHub-Api-Version: 2026-03-10' --jq '.[] | "\(.id)\t\(.name)"'
+
+# 値を入れる（指定したフィールドだけが変わる。PUT はすべての値を置き換えるので使わない）
+gh api -X POST repos/{owner}/{repo}/issues/<番号>/issue-field-values \
+  -H 'X-GitHub-Api-Version: 2026-03-10' --input - <<'JSON'
+{"issue_field_values": [
+  {"field_id": <Start date の ID>, "value": "YYYY-MM-DD"},
+  {"field_id": <Target date の ID>, "value": "YYYY-MM-DD"}
+]}
+JSON
+
+# 入った値を確かめる
+gh api repos/{owner}/{repo}/issues/<番号>/issue-field-values -H 'X-GitHub-Api-Version: 2026-03-10'
+```
+
+- 組織の Issue Field を読めない・値を入れられない（拒否される）環境では、ユーザーに、Issue のサイドバーの Issue Field から入れてもらいます。
+
+- 起票したら、番号・URL・Issue Type・親・Blocked by・マイルストーン・予定日を一覧で報告します。Issue Type が付いていなければ（`type` が `null`）、そのことも報告します。
 
 ## やらないこと
 
@@ -140,6 +163,6 @@ gh api repos/{owner}/{repo}/issues/<番号>/dependencies/blocked_by -F issue_id=
 - 重複を確かめずに起票する
 - 親子・PR との紐付け・着手の順番・入れるリリースを、本文に書く
 - 子 Issue の下に子 Issue を作る
-- 親 Issue にマイルストーンを付ける
+- 親 Issue にマイルストーン・予定日を付ける
 - 種類をラベルで表す
 - 本文のファイルをリポジトリに置く
