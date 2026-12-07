@@ -1,0 +1,16 @@
+{
+  "name": "kyoeissg",
+  "owner": {
+    "name": "KyoeiSSG"
+  },
+  "metadata": {
+    "description": "KyoeiSSG の共通の開発フローに沿った Claude Code のプラグイン"
+  },
+  "plugins": [
+    {
+      "name": "dev-flow",
+      "source": "./",
+      "description": "共通の開発フロー（CONTRIBUTING.md）の手順のスキル: Issue の起票、着手（作業ブランチとドラフト PR）、コミット、レビュー依頼"
+    }
+  ]
+}
