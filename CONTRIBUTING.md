@@ -39,6 +39,8 @@ flowchart LR
 | 期待値 | どうなっていれば解決といえるか |
 | メモ | 参考リンク、決めることの候補、補足など |
 
+画面から起票するときは、Issue Type ごとの Issue フォーム（「[テンプレート](#テンプレート)」）を使います。Issue Type と 4 つの見出しが入ります。API などで起票するときも、同じ見出しで書き、Issue Type を付けます。
+
 GitHub の機能で表せることは、本文に書かず、GitHub の機能で表します。
 
 | 表すこと | 使う機能 |
@@ -82,7 +84,10 @@ PR 1 本に収まらない Issue は、子 Issue（サブ Issue）に分けま�
 - 作業ブランチは、子 Issue（親がなければその Issue）ごとに作ります。
 - 名前は `{Issue番号}/{英語の短い説明}` にします（例: `2/common-dev-flow`）。説明は、小文字のケバブケースで書きます。
 - 既定のブランチから作ります。スタック PR にするときは、マージ先にする作業ブランチから作ります（「[マージ先とスタック PR](#マージ先とスタック-pr)」）。
-- git で作っても、Issue の Development 欄から作ってもかまいません（Development 欄から作ると、ブランチも Issue に紐付きます。名前は上の形にします）。
+- Issue の Development 欄から作ります。ブランチが Issue に紐付き、そのブランチから作った PR も、自動で Issue に紐付きます。
+  - 画面: Issue の Development 欄の「Create a branch」で、名前と作成元のブランチを指定します。
+  - コマンド: `gh issue develop {Issue番号} --name {ブランチ名} --base {作成元のブランチ} --checkout`（API では GraphQL の `createLinkedBranch`）。
+- git で作ったブランチの PR は、Issue に紐付きません。PR の Development 欄から、手で紐付けます。
 
 ## コミット
 
@@ -95,15 +100,16 @@ PR 1 本に収まらない Issue は、子 Issue（サブ Issue）に分けま�
 
 着手したら、作業を始める前にドラフト PR を作ります。
 
-1. 作業ブランチに、空のコミットを push します（差分がないと PR を作れないため）。
+1. Issue の Development 欄から作業ブランチを作り（「[ブランチ](#ブランチ)」）、空のコミットを push します（差分がないと PR を作れないため）。
 
    ```sh
+   gh issue develop 2 --name 2/common-dev-flow --base main --checkout
    git commit --allow-empty -m "作業開始"
    git push -u origin 2/common-dev-flow
    ```
 
-2. ドラフト PR を作り、対応方針・影響範囲・完了条件を書きます。
-   - Issue とは Development 欄で紐付けます。本文に関連 Issue は書きません。
+2. ドラフト PR を作り、PR テンプレート（「[テンプレート](#テンプレート)」）に沿って、対応方針・影響範囲・完了条件を書きます。
+   - Issue とは Development 欄で紐付けます（Development 欄から作ったブランチなら、自動で紐付きます）。本文に関連 Issue は書きません。
    - 完了条件は、`- [ ]` のチェックリストで書きます。
 3. ドラフトの間に、対応方針と完了条件を検討します。決まったことは PR に残します。
 
@@ -118,6 +124,19 @@ PR 1 本に収まらない Issue は、子 Issue（サブ Issue）に分けま�
 - 作業が終わったら、PR に過不足（方針からの変更点、追加・未対応の項目）を追記してから、Ready for review にします。
 - PR をマージすると、Issue は自動で閉じます。親 Issue は、すべての子 Issue が閉じたら手で閉じます。
 
+## テンプレート
+
+Issue フォームと PR テンプレートは、このリポジトリに置き、組織の既定として使います。
+
+| ファイル | 内容 |
+|---|---|
+| [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) | Issue フォーム（Task / Feature / Bug）。空の Issue は作れないようにしています |
+| [`.github/pull_request_template.md`](.github/pull_request_template.md) | PR テンプレート（対応方針 / 影響範囲 / 完了条件） |
+
+- 各リポジトリには、自前のテンプレートを置きません。リポジトリに自前の `.github/ISSUE_TEMPLATE/` があると、組織の既定の Issue フォームは 1 つも使われません（PR テンプレートも同じです）。
+- リポジトリ固有のこと（PR で確かめることなど）は、テンプレートに入れず、各リポジトリの文書に書きます。
+- Issue を Project に自動で追加するときは、Project の組み込みのワークフロー（Auto-add to project）を使います。Issue フォームの `projects:` は使いません（このリポジトリには Project の番号を書かないため）。Auto-add to project なら、フォーム以外（API など）で起票した Issue も追加されます。
+
 ## リポジトリごとに決める項目
 
 次の項目は、各リポジトリの README（AI エージェント向けの決まりは AGENTS.md / CLAUDE.md）に書きます。この文書の決まりは書き写さず、この文書を参照します。
@@ -127,13 +146,13 @@ PR 1 本に収まらない Issue は、子 Issue（サブ Issue）に分けま�
 | ブランチの構成 | 既定のブランチ、長く使うブランチ、デプロイとの対応 |
 | マイルストーン・リリース | マイルストーンを作る単位（マイナーバージョンごとなど）、説明の 2 行目以降、期日、タグ・GitHub Release の手順 |
 | ラベル | 領域などの補助の分類 |
-| Projects | 追加先、時期が決まっていないものの置き場所 |
+| Projects | 追加先（Auto-add to project の設定）、時期が決まっていないものの置き場所 |
 | PR | マージの方法（マージコミット / squash）、レビューの決まり、手元で通すコマンド・CI |
 | デプロイ | デプロイ先、デプロイのきっかけ |
 
 ## 公開リポジトリに書かないもの
 
-このリポジトリ（`KyoeiSSG/.github`）は公開されていて、誰でも読めます。この文書と、このリポジトリの Issue・PR・コミットには、次のものを書きません。必要なものは、各リポジトリに書きます。
+このリポジトリ（`KyoeiSSG/.github`）は公開されていて、誰でも読めます。このリポジトリのファイル（この文書・テンプレート）と、Issue・PR・コミットには、次のものを書きません。必要なものは、各リポジトリに書きます。
 
 - 環境の ID・URL（クラウドのプロジェクト、サービスアカウント、デプロイ先など）
 - 社内のドメイン・メールアドレス
