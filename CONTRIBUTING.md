@@ -10,7 +10,7 @@ flowchart LR
   A[Issue を起票] --> B{PR 1 本で<br>収まる?}
   B -- いいえ --> C[子 Issue に分ける]
   C --> D
-  B -- はい --> D[着手<br>マイルストーン<br>+ ブランチ + ドラフト PR]
+  B -- はい --> D[着手<br>マイルストーン・予定日<br>+ ブランチ + ドラフト PR]
   D --> E[作業]
   E --> F[過不足を追記<br>Ready for review]
   F --> G[レビュー・マージ<br>Issue が閉じる]
@@ -50,6 +50,7 @@ GitHub の機能で表せることは、本文に書かず、GitHub の機能で
 | PR との紐付け | Development 欄 |
 | 着手の順番（A が済まないと B に着手できない） | Relationships の Blocked by / Blocking |
 | 入れるリリース | マイルストーン |
+| 予定日、PR がない Issue の実績の日付 | Issue Field（「[予定日と実績](#予定日と実績)」） |
 
 ### 親 Issue と子 Issue
 
@@ -66,6 +67,22 @@ PR 1 本に収まらない Issue は、子 Issue（サブ Issue）に分けま�
 | ブランチ・ドラフト PR | 作らない | 作る |
 | マイルストーン | 付けない | 付ける |
 | 閉じ方 | すべての子が閉じたら、手で閉じる | PR のマージで、自動で閉じる |
+
+### 予定日と実績
+
+予定日と、PR がない Issue の実績の日付は、組織の Issue Field（組織のすべてのリポジトリの Issue で使えるフィールド）に入れます。
+
+| 表すこと | Issue Field | 入れる Issue | 入れるとき |
+|---|---|---|---|
+| 開始予定日 | `Start date` | 子 Issue（親がなければその Issue） | マイルストーンを付けるとき（遅くとも、着手するとき） |
+| 完了予定日 | `Target date` | 子 Issue（親がなければその Issue） | マイルストーンを付けるとき（遅くとも、着手するとき） |
+| 実績の開始日 | `Actual start date` | PR がない Issue | 作業を始めたとき |
+| 実績の完了日 | `Actual end date` | PR がない Issue | Issue を閉じるとき |
+
+- PR がある Issue の実績は、PR で表します（ドラフト PR を作った日時から、マージした日時まで）。`Actual start date`・`Actual end date` は入れません（二重に持たないため）。
+- PR がない Issue は、リポジトリの外の作業（設定の変更など）だけで閉じる Issue です。作業ブランチとドラフト PR を作らず、作業を終えたら手で閉じます。対象外（Not planned・重複）で閉じる Issue には、実績を入れません。
+- 親 Issue には、予定日も実績も入れません（子 Issue から分かるため。マイルストーンと同じ理由です）。
+- 予定を変えたときは、`Start date`・`Target date` を書き換えます（前の値は、Issue の履歴に残ります）。
 
 ### 決めたことの残し方
 
