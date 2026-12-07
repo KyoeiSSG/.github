@@ -1,4 +1,4 @@
-<!-- Issue とは Development 欄で紐付けます。本文に関連 Issue は書きません（https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md#着手時のドラフト-pr） -->
+<!-- Issue とは Development 欄で紐付けます（Issue の Development 欄から作ったブランチなら、自動で紐付きます）。本文に関連 Issue は書きません（https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md#着手時のドラフト-pr） -->
 
 ## 対応方針
 

@@ -84,7 +84,10 @@ PR 1 本に収まらない Issue は、子 Issue（サブ Issue）に分けま�
 - 作業ブランチは、子 Issue（親がなければその Issue）ごとに作ります。
 - 名前は `{Issue番号}/{英語の短い説明}` にします（例: `2/common-dev-flow`）。説明は、小文字のケバブケースで書きます。
 - 既定のブランチから作ります。スタック PR にするときは、マージ先にする作業ブランチから作ります（「[マージ先とスタック PR](#マージ先とスタック-pr)」）。
-- git で作っても、Issue の Development 欄から作ってもかまいません（Development 欄から作ると、ブランチも Issue に紐付きます。名前は上の形にします）。
+- Issue の Development 欄から作ります。ブランチが Issue に紐付き、そのブランチから作った PR も、自動で Issue に紐付きます。
+  - 画面: Issue の Development 欄の「Create a branch」で、名前と作成元のブランチを指定します。
+  - コマンド: `gh issue develop {Issue番号} --name {ブランチ名} --base {作成元のブランチ} --checkout`（API では GraphQL の `createLinkedBranch`）。
+- git で作ったブランチの PR は、Issue に紐付きません。PR の Development 欄から、手で紐付けます。
 
 ## コミット
 
@@ -97,15 +100,16 @@ PR 1 本に収まらない Issue は、子 Issue（サブ Issue）に分けま�
 
 着手したら、作業を始める前にドラフト PR を作ります。
 
-1. 作業ブランチに、空のコミットを push します（差分がないと PR を作れないため）。
+1. Issue の Development 欄から作業ブランチを作り（「[ブランチ](#ブランチ)」）、空のコミットを push します（差分がないと PR を作れないため）。
 
    ```sh
+   gh issue develop 2 --name 2/common-dev-flow --base main --checkout
    git commit --allow-empty -m "作業開始"
    git push -u origin 2/common-dev-flow
    ```
 
 2. ドラフト PR を作り、PR テンプレート（「[テンプレート](#テンプレート)」）に沿って、対応方針・影響範囲・完了条件を書きます。
-   - Issue とは Development 欄で紐付けます。本文に関連 Issue は書きません。
+   - Issue とは Development 欄で紐付けます（Development 欄から作ったブランチなら、自動で紐付きます）。本文に関連 Issue は書きません。
    - 完了条件は、`- [ ]` のチェックリストで書きます。
 3. ドラフトの間に、対応方針と完了条件を検討します。決まったことは PR に残します。
 
