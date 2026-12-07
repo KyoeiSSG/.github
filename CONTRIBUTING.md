@@ -137,9 +137,49 @@ Issue フォームと PR テンプレートは、このリポジトリに置き�
 - リポジトリ固有のこと（PR で確かめることなど）は、テンプレートに入れず、各リポジトリの文書に書きます。
 - Issue を Project に自動で追加するときは、Project の組み込みのワークフロー（Auto-add to project）を使います。Issue フォームの `projects:` は使いません（このリポジトリには Project の番号を書かないため）。Auto-add to project なら、フォーム以外（API など）で起票した Issue も追加されます。
 
+## Claude Code のスキル
+
+この文書の手順を Claude Code に守らせるスキルを、このリポジトリに Claude Code のプラグイン `dev-flow` として置いています。スキルには手順だけを書き、決まりは書き写していません。共通の決まりはこの文書から、リポジトリごとに決める項目は各リポジトリの文書から読みます。
+
+| スキル | 呼び方 | 使うとき |
+|---|---|---|
+| [`issue`](skills/issue/SKILL.md) | `/dev-flow:issue` | Issue を起票する、子 Issue に分ける |
+| [`start`](skills/start/SKILL.md) | `/dev-flow:start` | 着手する（マイルストーン、作業ブランチ、ドラフト PR） |
+| [`commit`](skills/commit/SKILL.md) | `/dev-flow:commit` | コミットして push する |
+| [`ready`](skills/ready/SKILL.md) | `/dev-flow:ready` | 過不足を追記して、Ready for review にする |
+
+呼び方を書かなくても、依頼に合うスキルを Claude Code が使います。
+
+### 各リポジトリで使う
+
+リポジトリの `.claude/settings.json` に次を書いて、コミットします。このリポジトリが、マーケットプレイス `kyoeissg` になります（[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)）。
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "kyoeissg": {
+      "source": { "source": "github", "repo": "KyoeiSSG/.github" }
+    }
+  },
+  "enabledPlugins": {
+    "dev-flow@kyoeissg": true
+  }
+}
+```
+
+この設定だけでは、プラグインはインストールされません。使う人が、それぞれインストールします。
+
+| 使う場所 | インストールのしかた |
+|---|---|
+| 手元（CLI・デスクトップアプリ） | リポジトリを信頼すると、マーケットプレイス `kyoeissg` が追加されます。そのあと、リポジトリで `claude plugin install dev-flow@kyoeissg --scope project` を 1 回実行します |
+| Claude Code on the web | リポジトリの設定のマーケットプレイスは使われません。claude.ai の設定のプラグインで、「Add」→「Add marketplace」から `KyoeiSSG/.github` を追加し、`dev-flow` をインストールします。次に始めるセッションから使えます |
+
+- このリポジトリの既定のブランチにマージした変更は、マーケットプレイスを更新すると届きます（`/plugin marketplace update kyoeissg`）。公式以外のマーケットプレイスは、既定では自動で更新されません。
+- スキルが使う `CONTRIBUTING.md` は、インストールしたプラグインに含まれる版です（プラグインのルートを、このリポジトリのルートにしているため）。スキルと決まりの版は、いつも同じです。
+
 ## リポジトリごとに決める項目
 
-次の項目は、各リポジトリの README（AI エージェント向けの決まりは AGENTS.md / CLAUDE.md）に書きます。この文書の決まりは書き写さず、この文書を参照します。
+次の項目は、各リポジトリの README（AI エージェント向けの決まりは AGENTS.md / CLAUDE.md）に書きます。この文書の決まりは書き写さず、この文書を参照します。Claude Code のスキル（「[Claude Code のスキル](#claude-code-のスキル)」）も、これらの項目を各リポジトリの文書から読みます。書いていない項目は、スキルがユーザーに確認します。
 
 | 項目 | 例 |
 |---|---|
@@ -152,7 +192,7 @@ Issue フォームと PR テンプレートは、このリポジトリに置き�
 
 ## 公開リポジトリに書かないもの
 
-このリポジトリ（`KyoeiSSG/.github`）は公開されていて、誰でも読めます。このリポジトリのファイル（この文書・テンプレート）と、Issue・PR・コミットには、次のものを書きません。必要なものは、各リポジトリに書きます。
+このリポジトリ（`KyoeiSSG/.github`）は公開されていて、誰でも読めます。このリポジトリのファイル（この文書・テンプレート・スキル）と、Issue・PR・コミットには、次のものを書きません。必要なものは、各リポジトリに書きます。
 
 - 環境の ID・URL（クラウドのプロジェクト、サービスアカウント、デプロイ先など）
 - 社内のドメイン・メールアドレス
