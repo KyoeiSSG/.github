@@ -1,0 +1,37 @@
+name: Bug
+description: 不具合
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        PR 1 本に収まらない Issue は、起票した後に子 Issue に分けます（[親 Issue と子 Issue](https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md#親-issue-と子-issue)）。
+        親子・PR との紐付け・着手の順番・入れるリリースは、本文に書かず、GitHub の機能で表します（[起票](https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md#起票)）。
+  - type: textarea
+    id: current
+    attributes:
+      label: 現状
+      placeholder: 起きている現象、再現手順、起きる環境
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 課題・問題
+      placeholder: どんな影響があるか（誰が・何に困るか）
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待値
+      placeholder: 本来どう動くべきか
+    validations:
+      required: true
+  - type: textarea
+    id: memo
+    attributes:
+      label: メモ
+      placeholder: 参考リンク、決めることの候補、補足など
+    validations:
+      required: false
