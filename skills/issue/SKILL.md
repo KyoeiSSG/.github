@@ -87,7 +87,7 @@ gh api -X GET search/issues -F q='repo:{owner}/{repo} is:issue <キーワード>
 | Issue Type | 上の「Issue Type」 |
 | 親 Issue | 子 Issue なら、その親 |
 | Blocked by | 先に済まないと着手できない Issue。親子にはしない |
-| マイルストーン | 入れるリリースが決まっていれば、親 Issue（親がなければその Issue）に付ける。子 Issue には付けない（親が別のリポジトリにある子 Issue は、親がない Issue と同じに扱い、付ける）。決まっていなければ、着手するとき（`start`。親 Issue は最初の子 Issue に着手するとき）に付ける。既にある親 Issue に子 Issue を足すときは、親 Issue のマイルストーンを確かめる |
+| マイルストーン | 入れるリリースが決まっていれば、親 Issue（親がなければその Issue）に付ける。子 Issue には付けない（親が別のリポジトリにある子 Issue は、親がない Issue と同じに扱い、付ける）。決まっていなければ、着手するとき（`start`。親 Issue は最初の子 Issue に着手するとき）に付ける。既にある親 Issue に子 Issue を足すときは、親 Issue のマイルストーンを確かめる（閉じた親 Issue には足さず、新しいリリース項目にする） |
 | 予定日（Issue Field の `Start date`・`Target date`） | 入れるリリースが決まっていれば、子 Issue（親がなければその Issue）に入れる（`CONTRIBUTING.md` の「予定日と実績」）。親 Issue には入れない。決まっていなければ、着手するとき（`start`）に入れる |
 | ラベル | リポジトリの文書で決めた、補助の分類だけ。種類には使わない |
 | Projects | リポジトリの文書に従う（Auto-add to project で追加されるなら、何もしない） |

@@ -54,6 +54,9 @@ gh api <parent の URL> --jq '{number, title, milestone: .milestone.title}'
 gh api 'repos/{owner}/{repo}/milestones?state=open' --jq '.[] | "\(.number)\t\(.title)"'
 gh api -X PATCH repos/{owner}/{repo}/issues/<番号> -F milestone=<マイルストーンの番号> --jq .milestone.title
 
+# 子 Issue からマイルストーンを外す（-F milestone= では null にできない）
+gh api -X PATCH repos/{owner}/{repo}/issues/<番号> --input - <<< '{"milestone": null}' --jq .milestone
+
 # 予定日・実績の日付（Issue Field の値）
 gh api repos/{owner}/{repo}/issues/<番号>/issue-field-values -H 'X-GitHub-Api-Version: 2026-03-10'
 
