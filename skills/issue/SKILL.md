@@ -31,6 +31,7 @@ GitHub の操作は、REST（`gh api`）で書いています。`gh issue` や G
 
 - 依頼や会話から、「何を」「なぜ」を一文ずつにします。
 - PR 1 本で閉じる大きさかを見ます。収まらなければ、親 Issue と子 Issue に分けます（`CONTRIBUTING.md` の「親 Issue と子 Issue」）。子の下に子は作りません。
+- 親 Issue は 1 つのリリースに収めます。1 つのリリースに収まらなければ、親 Issue（リリース項目）を分けます。
 - 既にある Issue を子 Issue に分けるときは、親を新しく起票せず、その Issue を親にします。
 - リポジトリの文書に、時期が決まっていないものの置き場所（Projects など）が決まっていれば、Issue にするか、そちらに置くかも確かめます。
 - 依頼から読み取れることは聞き返しません。読み取れず、成果物が大きく変わることだけを、手順 5 でまとめて聞きます。
@@ -86,8 +87,8 @@ gh api -X GET search/issues -F q='repo:{owner}/{repo} is:issue <キーワード>
 | Issue Type | 上の「Issue Type」 |
 | 親 Issue | 子 Issue なら、その親 |
 | Blocked by | 先に済まないと着手できない Issue。親子にはしない |
-| マイルストーン | 入れるリリースが決まっていれば、子 Issue（親がなければその Issue）に付ける。親 Issue には付けない。決まっていなければ、着手するとき（`start`）に付ける |
-| 予定日（Issue Field の `Start date`・`Target date`） | マイルストーンを付けるなら、子 Issue（親がなければその Issue）に入れる（`CONTRIBUTING.md` の「予定日と実績」）。親 Issue には入れない。決まっていなければ、着手するとき（`start`）に入れる |
+| マイルストーン | 入れるリリースが決まっていれば、親 Issue（親がなければその Issue）に付ける。子 Issue には付けない（親が別のリポジトリにある子 Issue は、親がない Issue と同じに扱い、付ける）。決まっていなければ、着手するとき（`start`。親 Issue は最初の子 Issue に着手するとき）に付ける。既にある親 Issue に子 Issue を足すときは、親 Issue のマイルストーンを確かめる |
+| 予定日（Issue Field の `Start date`・`Target date`） | 入れるリリースが決まっていれば、子 Issue（親がなければその Issue）に入れる（`CONTRIBUTING.md` の「予定日と実績」）。親 Issue には入れない。決まっていなければ、着手するとき（`start`）に入れる |
 | ラベル | リポジトリの文書で決めた、補助の分類だけ。種類には使わない |
 | Projects | リポジトリの文書に従う（Auto-add to project で追加されるなら、何もしない） |
 
@@ -163,6 +164,7 @@ gh api repos/{owner}/{repo}/issues/<番号>/issue-field-values -H 'X-GitHub-Api-
 - 重複を確かめずに起票する
 - 親子・PR との紐付け・着手の順番・入れるリリースを、本文に書く
 - 子 Issue の下に子 Issue を作る
-- 親 Issue にマイルストーン・予定日を付ける
+- 子 Issue にマイルストーンを付ける（親が別のリポジトリにある子 Issue を除く）
+- 親 Issue に予定日を入れる
 - 種類をラベルで表す
 - 本文のファイルをリポジトリに置く
