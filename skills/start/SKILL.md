@@ -9,7 +9,7 @@ description: KyoeiSSG の共通の開発フローに沿って、Issue の作業�
 
 ```
 1. 決まりを読む
-2. Issue を確かめる（子 Issue か・マイルストーン・予定日・既にあるブランチ）
+2. Issue を確かめる（子 Issue か・マイルストーン（子 Issue なら親 Issue の）・予定日・既にあるブランチ）
 3. 作成元とブランチ名を決める → 確認
 4. Issue に紐付く方法で、作業ブランチを作る
 5. 空のコミットを push する
@@ -39,15 +39,23 @@ gh api repos/{owner}/{repo}/issues/<番号> \
 |---|---|
 | 閉じている | 止めて報告する |
 | 子 Issue がある（`sub_issues` が 1 以上） | 親 Issue なので、ブランチと PR は作らない。どの子 Issue に着手するかを確認する |
-| マイルストーンがない | 候補を見せて、付けるかを確認する（遅くとも着手するときに付ける決まり）。リポジトリにマイルストーンが 1 つもなければ、付けずに進め、報告に書く |
+| 同じリポジトリに親 Issue がある（子 Issue） | マイルストーンは、親 Issue で確かめる（次の行を、親 Issue に当てはめる）。子 Issue には付けない |
+| マイルストーンがない（子 Issue なら、親 Issue に） | 候補を見せて、付けるかを確認する（遅くとも、親 Issue は最初の子 Issue に着手するとき、親がない Issue は着手するときに付ける決まり）。付けるのは、親 Issue（親がなければその Issue。親が別のリポジトリにあれば、その Issue）。リポジトリにマイルストーンが 1 つもなければ、付けずに進め、報告に書く |
+| 子 Issue にマイルストーンが付いている（親が同じリポジトリにある） | 親 Issue に移して子 Issue から外すかを確認する。親 Issue に別のマイルストーンが付いていれば、どちらにするかを確認する |
 | 予定日（Issue Field の `Start date`・`Target date`）がない | 開始予定日と完了予定日を確認して入れる（遅くとも着手するときに入れる決まり）。開始予定日の候補は今日 |
 | リポジトリの外の作業（設定の変更など）だけで閉じる、PR がない Issue | 作業ブランチと PR を作らない（手順 3〜7 を飛ばす）。作業を始める日を `Actual start date` に入れ、作業を終えたら `Actual end date` を入れて Issue を閉じるよう、報告に書く |
 | 既に作業ブランチ・PR がある | 新しく作らずに報告する |
 
 ```bash
-# マイルストーンの候補と、付け方
+# 親 Issue（parent が同じリポジトリの URL のとき）のマイルストーン
+gh api <parent の URL> --jq '{number, title, milestone: .milestone.title}'
+
+# マイルストーンの候補と、付け方（子 Issue なら、<番号> は親 Issue の番号）
 gh api 'repos/{owner}/{repo}/milestones?state=open' --jq '.[] | "\(.number)\t\(.title)"'
 gh api -X PATCH repos/{owner}/{repo}/issues/<番号> -F milestone=<マイルストーンの番号> --jq .milestone.title
+
+# 子 Issue からマイルストーンを外す（-F milestone= では null にできない）
+gh api -X PATCH repos/{owner}/{repo}/issues/<番号> --input - <<< '{"milestone": null}' --jq .milestone
 
 # 予定日・実績の日付（Issue Field の値）
 gh api repos/{owner}/{repo}/issues/<番号>/issue-field-values -H 'X-GitHub-Api-Version: 2026-03-10'
@@ -81,7 +89,7 @@ gh api 'repos/{owner}/{repo}/issues/<番号>/timeline?per_page=100' \
 依頼で決まっていないものを、まとめて見せて確認します。
 
 ```text
-Issue: #<番号> <タイトル>（マイルストーン: <名前>、予定日: <開始>〜<完了>）
+Issue: #<番号> <タイトル>（マイルストーン: <名前>（子 Issue なら、親 Issue #<番号> の）、予定日: <開始>〜<完了>）
 ブランチ名: <番号>/<説明>
 作成元（PR のマージ先）: <ブランチ>
 ```
@@ -165,7 +173,7 @@ gh api 'repos/{owner}/{repo}/issues/<番号>/timeline?per_page=100' \
 
 報告すること:
 
-- ブランチ名・作成元・PR の URL・Issue との紐付け・マイルストーン・予定日
+- ブランチ名・作成元・PR の URL・Issue との紐付け・マイルストーン（付けた Issue）・予定日
 - 次にすること: ドラフトのうちに、対応方針の「決めること」と完了条件を、ユーザーと決めます。決まったことは、PR の本文に「決めたこと」として、日付と選ばなかった案も添えて残します（`CONTRIBUTING.md` の「決めたことの残し方」）。
 
 ## やらないこと
@@ -175,6 +183,7 @@ gh api 'repos/{owner}/{repo}/issues/<番号>/timeline?per_page=100' \
 - 同じ名前のブランチを上書きする
 - PR の本文に関連 Issue を書く
 - PR にマイルストーンを付ける
+- 子 Issue にマイルストーンを付ける（親が別のリポジトリにある子 Issue を除く）
 - 親 Issue に予定日を入れる
 - PR がある Issue に、実績の日付（`Actual start date`・`Actual end date`）を入れる（実績は PR で表す）
 - ドラフトでない PR を作る（Ready for review は `ready`）
