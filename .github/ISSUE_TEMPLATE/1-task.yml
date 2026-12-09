@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         PR 1 本に収まらない Issue は、起票した後に子 Issue に分けます（[親 Issue と子 Issue](https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md#親-issue-と子-issue)）。
-        親子・PR との紐付け・着手の順番・入れるリリースは、本文に書かず、GitHub の機能で表します（[起票](https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md#起票)）。
+        親子・PR との紐付け・着手の順番・入れるリリースは、本文に書かず、GitHub の機能で表します。それらの状態や作業の経過など、起票した後に変わっていくことも、本文に書きません（[起票](https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md#起票)）。
   - type: textarea
     id: current
     attributes:
@@ -32,6 +32,6 @@ body:
     id: memo
     attributes:
       label: メモ
-      placeholder: 参考リンク、決めることの候補、補足など
+      placeholder: 参考リンク（関係する Issue・資料と、どう関係するか）、対象外にすること、決めることの候補など
     validations:
       required: false

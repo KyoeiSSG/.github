@@ -75,6 +75,7 @@ gh api -X GET search/issues -F q='repo:{owner}/{repo} is:issue <キーワード>
 ```
 
 - 親子・PR との紐付け・着手の順番・入れるリリースは、本文に書かず、GitHub の機能で表します（`CONTRIBUTING.md` の「起票」）。
+- 起票した後に変わっていくこと（紐付けた Issue・PR の状態、作業の経過、決めたこと）は、本文に書きません（`CONTRIBUTING.md` の「起票」）。
 - 会話を見ていない人が読んでも分かるように書きます。日付は `YYYY-MM-DD` で書きます。
 - 決めることがあれば、「メモ」に候補を書きます（決めるのはドラフト PR の対応方針で）。
 - 公開リポジトリ（`gh api repos/{owner}/{repo} --jq .visibility` が `public`）では、`CONTRIBUTING.md` の「公開リポジトリに書かないもの」を書きません。
@@ -163,6 +164,7 @@ gh api repos/{owner}/{repo}/issues/<番号>/issue-field-values -H 'X-GitHub-Api-
 - 承認を得ずに起票する
 - 重複を確かめずに起票する
 - 親子・PR との紐付け・着手の順番・入れるリリースを、本文に書く
+- 紐付けた Issue・PR の状態や、作業の経過を、本文に書く
 - 子 Issue の下に子 Issue を作る
 - 子 Issue にマイルストーンを付ける（親が別のリポジトリにある子 Issue を除く）
 - 親 Issue に予定日を入れる
