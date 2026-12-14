@@ -37,7 +37,7 @@ flowchart LR
 | 現状 | いまどうなっているか |
 | 課題・問題 | 何が困るか、なぜ対応が必要か |
 | 期待値 | どうなっていれば解決といえるか |
-| メモ | 参考リンク（関係する Issue・資料と、どう関係するか）、対象外にすること、決めることの候補など |
+| メモ | 参考リンク（資料など）、対象外にすること、決めることの候補、Relationships だけでは表せない関係の補足など |
 
 画面から起票するときは、Issue Type ごとの Issue フォーム（「[テンプレート](#テンプレート)」）を使います。Issue Type と 4 つの見出しが入ります。API などで起票するときも、同じ見出しで書き、Issue Type を付けます。
 
@@ -49,6 +49,7 @@ GitHub の機能で表せることは、本文に書かず、GitHub の機能で
 | 親子 | Relationships の Parent issue（サブ Issue） |
 | PR との紐付け | Development 欄 |
 | 着手の順番（A が済まないと B に着手できない） | Relationships の Blocked by / Blocking |
+| 関連（親子でも着手の順番でもない関連 Issue） | Relationships の Relates to |
 | 入れるリリース | マイルストーン |
 | 予定日、PR がない Issue の実績の日付 | Issue Field（「[予定日と実績](#予定日と実績)」） |
 
