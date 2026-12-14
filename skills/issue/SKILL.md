@@ -1,6 +1,6 @@
 ---
 name: issue
-description: KyoeiSSG の共通の開発フローに沿って、GitHub の Issue を起票する。「Issue にして」「起票して」「課題として残して」と言われたとき、Issue のない作業に手を付けようとしていると気づいたとき、PR 1 本に収まらない Issue を子 Issue に分けるときに使う。重複の確認、Issue Type、本文の 4 つの見出し、親子・Blocked by・マイルストーン・予定日（Issue Field）を扱う。
+description: KyoeiSSG の共通の開発フローに沿って、GitHub の Issue を起票する。「Issue にして」「起票して」「課題として残して」と言われたとき、Issue のない作業に手を付けようとしていると気づいたとき、PR 1 本に収まらない Issue を子 Issue に分けるときに使う。重複の確認、Issue Type、本文の 4 つの見出し、親子・Blocked by・Relates to・マイルストーン・予定日（Issue Field）を扱う。
 ---
 
 # Issue の起票
@@ -25,7 +25,7 @@ description: KyoeiSSG の共通の開発フローに沿って、GitHub の Issue
 
 リポジトリの文書に項目が見つからないときは、推測で決めずにユーザーに確認します。リポジトリの文書と共通の決まりが食い違うときは、どちらかに黙って従わず、食い違いを伝えて確認します。
 
-GitHub の操作は、REST（`gh api`）で書いています。`gh issue` や GraphQL が使えない環境（Claude Code on the web など）でも動くためです。パスの `{owner}/{repo}` は、`gh` がカレントディレクトリのリポジトリから埋めます。
+GitHub の操作は、できるだけ REST（`gh api`）で書いています。`gh issue` や GraphQL が使えない環境（Claude Code on the web など）でも動くためです。パスの `{owner}/{repo}` は、`gh` がカレントディレクトリのリポジトリから埋めます。
 
 ## 2. 依頼を整理する
 
@@ -48,7 +48,7 @@ gh api -X GET search/issues -F q='repo:{owner}/{repo} is:issue <キーワード>
 | 見つかったもの | すること |
 |---|---|
 | 開いている Issue | 起票しない。足すことがあれば、その Issue へのコメントを提案する（本文は書き直さない。`CONTRIBUTING.md` の「決めたことの残し方」） |
-| 閉じた Issue | 同じものの続きや再発なら、新しく起票し、「メモ」に元の Issue の番号を書く |
+| 閉じた Issue | 同じものの続きや再発なら、新しく起票し、Relationships の `Relates to` で元の Issue と紐付ける（関係の説明が必要なときだけ「メモ」に補足を書く） |
 
 ## 4. Issue Type・本文・付けるものを決める
 
@@ -74,7 +74,7 @@ gh api -X GET search/issues -F q='repo:{owner}/{repo} is:issue <キーワード>
 ## メモ
 ```
 
-- 親子・PR との紐付け・着手の順番・入れるリリースは、本文に書かず、GitHub の機能で表します（`CONTRIBUTING.md` の「起票」）。
+- 親子・関連 Issue・PR との紐付け・着手の順番・入れるリリースは、本文に書かず、GitHub の機能で表します（`CONTRIBUTING.md` の「起票」）。
 - 起票した後に変わっていくこと（紐付けた Issue・PR の状態、作業の経過、決めたこと）は、本文に書きません（`CONTRIBUTING.md` の「起票」）。
 - 会話を見ていない人が読んでも分かるように書きます。日付は `YYYY-MM-DD` で書きます。
 - 決めることがあれば、「メモ」に候補を書きます（決めるのはドラフト PR の対応方針で）。
@@ -88,6 +88,7 @@ gh api -X GET search/issues -F q='repo:{owner}/{repo} is:issue <キーワード>
 | Issue Type | 上の「Issue Type」 |
 | 親 Issue | 子 Issue なら、その親 |
 | Blocked by | 先に済まないと着手できない Issue。親子にはしない |
+| Relates to | 親子でも着手の順番でもない関連 Issue（続き・再発の元になった閉じた Issue を含む） |
 | マイルストーン | 入れるリリースが決まっていれば、親 Issue（親がなければその Issue）に付ける。子 Issue には付けない（親が別のリポジトリにある子 Issue は、親がない Issue と同じに扱い、付ける）。決まっていなければ、着手するとき（`start`。親 Issue は最初の子 Issue に着手するとき）に付ける。既にある親 Issue に子 Issue を足すときは、親 Issue のマイルストーンを確かめる（閉じた親 Issue には足さず、新しいリリース項目にする） |
 | 予定日（Issue Field の `Start date`・`Target date`） | 入れるリリースが決まっていれば、子 Issue（親がなければその Issue）に入れる（`CONTRIBUTING.md` の「予定日と実績」）。親 Issue には入れない。決まっていなければ、着手するとき（`start`）に入れる |
 | ラベル | リポジトリの文書で決めた、補助の分類だけ。種類には使わない |
@@ -105,7 +106,7 @@ gh api 'repos/{owner}/{repo}/milestones?state=open' \
 
 ```text
 1. [Task] <タイトル>
-   親: #<番号> / Blocked by: #<番号> / マイルストーン: <名前> / 予定日: <開始>〜<完了> / ラベル: なし
+   親: #<番号> / Blocked by: #<番号> / Relates to: #<番号> / マイルストーン: <名前> / 予定日: <開始>〜<完了> / ラベル: なし
    本文:
    <全文>
 ```
@@ -125,16 +126,25 @@ gh api repos/{owner}/{repo}/issues \
   -f type='<Task / Feature / Bug>' \
   -F milestone=<マイルストーンの番号> \
   -f 'labels[]=<ラベル>' \
-  --jq '{number, id, html_url, type: .type.name}'
+  --jq '{number, id, node_id, html_url, type: .type.name}'
 
 # 親 Issue に、子 Issue として付ける（sub_issue_id は子の id。番号ではない）
 gh api repos/{owner}/{repo}/issues/<親の番号>/sub_issues -F sub_issue_id=<子の id>
 
 # Blocked by を付ける（issue_id は、先に済ませる Issue の id）
 gh api repos/{owner}/{repo}/issues/<番号>/dependencies/blocked_by -F issue_id=<先に済ませる Issue の id>
+
+# Relates to を付ける（REST API がないため GraphQL を使う。id は node_id）
+gh api graphql -f issue='<Issue の node_id>' -f related='<関連 Issue の node_id>' -f query='
+  mutation($issue: ID!, $related: ID!) {
+    addRelatesTo(input: {issueId: $issue, relatedIssueId: $related}) {
+      issue { number }
+    }
+  }'
 ```
 
-- Issue の id は `gh api repos/{owner}/{repo}/issues/<番号> --jq .id` で分かります。
+- Issue の id は `gh api repos/{owner}/{repo}/issues/<番号> --jq .id`、node_id は `--jq .node_id` で分かります。
+- GraphQL が使えない（拒否される）環境では、ユーザーに、Issue のサイドバーの Relationships（Relates to）から紐付けてもらいます。
 
 予定日は、起票した後に Issue Field に入れます。Issue Field は組織のものなので、ID を組織から取ります。
 
@@ -157,13 +167,13 @@ gh api repos/{owner}/{repo}/issues/<番号>/issue-field-values -H 'X-GitHub-Api-
 
 - 組織の Issue Field を読めない・値を入れられない（拒否される）環境では、ユーザーに、Issue のサイドバーの Issue Field から入れてもらいます。
 
-- 起票したら、番号・URL・Issue Type・親・Blocked by・マイルストーン・予定日を一覧で報告します。Issue Type が付いていなければ（`type` が `null`）、そのことも報告します。
+- 起票したら、番号・URL・Issue Type・親・Blocked by・Relates to・マイルストーン・予定日を一覧で報告します。Issue Type が付いていなければ（`type` が `null`）、そのことも報告します。
 
 ## やらないこと
 
 - 承認を得ずに起票する
 - 重複を確かめずに起票する
-- 親子・PR との紐付け・着手の順番・入れるリリースを、本文に書く
+- 親子・関連 Issue・PR との紐付け・着手の順番・入れるリリースを、本文に書く
 - 紐付けた Issue・PR の状態や、作業の経過を、本文に書く
 - 子 Issue の下に子 Issue を作る
 - 子 Issue にマイルストーンを付ける（親が別のリポジトリにある子 Issue を除く）
