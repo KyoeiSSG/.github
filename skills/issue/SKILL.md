@@ -25,7 +25,7 @@ description: KyoeiSSG の共通の開発フローに沿って、GitHub の Issue
 
 リポジトリの文書に項目が見つからないときは、推測で決めずにユーザーに確認します。リポジトリの文書と共通の決まりが食い違うときは、どちらかに黙って従わず、食い違いを伝えて確認します。
 
-GitHub の操作は、できるだけ REST（`gh api`）で書いています。`gh issue` や GraphQL が使えない環境（Claude Code on the web など）でも動くためです。パスの `{owner}/{repo}` は、`gh` がカレントディレクトリのリポジトリから埋めます。
+GitHub の操作は、REST（`gh api`）で書いています。`gh issue` や GraphQL が使えない環境（Claude Code on the web など）でも動くためです。パスの `{owner}/{repo}` は、`gh` がカレントディレクトリのリポジトリから埋めます。
 
 ## 2. 依頼を整理する
 
@@ -126,7 +126,7 @@ gh api repos/{owner}/{repo}/issues \
   -f type='<Task / Feature / Bug>' \
   -F milestone=<マイルストーンの番号> \
   -f 'labels[]=<ラベル>' \
-  --jq '{number, id, node_id, html_url, type: .type.name}'
+  --jq '{number, id, html_url, type: .type.name}'
 
 # 親 Issue に、子 Issue として付ける（sub_issue_id は子の id。番号ではない）
 gh api repos/{owner}/{repo}/issues/<親の番号>/sub_issues -F sub_issue_id=<子の id>
@@ -134,17 +134,11 @@ gh api repos/{owner}/{repo}/issues/<親の番号>/sub_issues -F sub_issue_id=<�
 # Blocked by を付ける（issue_id は、先に済ませる Issue の id）
 gh api repos/{owner}/{repo}/issues/<番号>/dependencies/blocked_by -F issue_id=<先に済ませる Issue の id>
 
-# Relates to を付ける（REST API がないため GraphQL を使う。id は node_id）
-gh api graphql -f issue='<Issue の node_id>' -f related='<関連 Issue の node_id>' -f query='
-  mutation($issue: ID!, $related: ID!) {
-    addRelatesTo(input: {issueId: $issue, relatedIssueId: $related}) {
-      issue { number }
-    }
-  }'
+# Relates to を付ける（issue_id は、関連 Issue の id）
+gh api repos/{owner}/{repo}/issues/<番号>/relates_to -F issue_id=<関連 Issue の id>
 ```
 
-- Issue の id は `gh api repos/{owner}/{repo}/issues/<番号> --jq .id`、node_id は `--jq .node_id` で分かります（別のリポジトリの Issue なら、`{owner}/{repo}` の代わりにそのリポジトリを指定します）。
-- GraphQL が使えない（拒否される）環境では、ユーザーに、Issue のサイドバーの Relationships（Relates to）から紐付けてもらいます。
+- Issue の id は `gh api repos/{owner}/{repo}/issues/<番号> --jq .id` で分かります（別のリポジトリの Issue なら、`{owner}/{repo}` の代わりにそのリポジトリを指定します）。
 
 予定日は、起票した後に Issue Field に入れます。Issue Field は組織のものなので、ID を組織から取ります。
 
