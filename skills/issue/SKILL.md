@@ -143,7 +143,7 @@ gh api graphql -f issue='<Issue の node_id>' -f related='<関連 Issue の node
   }'
 ```
 
-- Issue の id は `gh api repos/{owner}/{repo}/issues/<番号> --jq .id`、node_id は `--jq .node_id` で分かります。
+- Issue の id は `gh api repos/{owner}/{repo}/issues/<番号> --jq .id`、node_id は `--jq .node_id` で分かります（別のリポジトリの Issue なら、`{owner}/{repo}` の代わりにそのリポジトリを指定します）。
 - GraphQL が使えない（拒否される）環境では、ユーザーに、Issue のサイドバーの Relationships（Relates to）から紐付けてもらいます。
 
 予定日は、起票した後に Issue Field に入れます。Issue Field は組織のものなので、ID を組織から取ります。
