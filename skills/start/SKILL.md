@@ -21,7 +21,7 @@ description: KyoeiSSG の共通の開発フローに沿って、Issue の作業�
 
 このスキルには手順だけを書いています。決まりは書き写していないので、始める前に次を読みます。
 
-- 共通の決まり: このプラグインの `${CLAUDE_PLUGIN_ROOT}/CONTRIBUTING.md` の「予定日と実績」「マイルストーン」「ブランチ」「Pull Request」（読めなければ https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md ）
+- 共通の決まり: このプラグインの `CONTRIBUTING.md`（Claude Code では `${CLAUDE_PLUGIN_ROOT}/CONTRIBUTING.md`、Antigravity ではこのスキルからの相対パス `../../CONTRIBUTING.md`）の「予定日と実績」「マイルストーン」「ブランチ」「Pull Request」（読めなければ https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md ）
 - リポジトリごとに決める項目: 作業するリポジトリの AGENTS.md / CLAUDE.md と、そこから参照される文書（README など）の、ブランチの構成・マイルストーン・PR
 
 リポジトリの文書に項目が見つからないときは、推測で決めずにユーザーに確認します。リポジトリの文書と共通の決まりが食い違うときは、どちらかに黙って従わず、食い違いを伝えて確認します。
@@ -138,7 +138,7 @@ git push -u origin <ブランチ名>
 
 - マージ先: 手順 3 の作成元
 - タイトル: 既定は Issue のタイトル
-- 本文: PR テンプレートの見出し（対応方針 / 影響範囲 / 完了条件）で書きます。テンプレートは、リポジトリに `.github/pull_request_template.md` があればそれ、なければ組織の既定（このプラグインの `${CLAUDE_PLUGIN_ROOT}/.github/pull_request_template.md`）です。
+- 本文: PR テンプレートの見出し（対応方針 / 影響範囲 / 完了条件）で書きます。テンプレートは、リポジトリに `.github/pull_request_template.md` があればそれ、なければ組織の既定（このプラグインの `.github/pull_request_template.md`。Claude Code では `${CLAUDE_PLUGIN_ROOT}/.github/pull_request_template.md`、Antigravity ではこのスキルからの相対パス `../../.github/pull_request_template.md`）です。
 
 本文の書き方:
 
