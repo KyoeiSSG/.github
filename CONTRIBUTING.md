@@ -173,20 +173,20 @@ Issue フォームと PR テンプレートは、このリポジトリに置き�
 - リポジトリ固有のこと（PR で確かめることなど）は、テンプレートに入れず、各リポジトリの文書に書きます。
 - Issue を Project に自動で追加するときは、Project の組み込みのワークフロー（Auto-add to project）を使います。Issue フォームの `projects:` は使いません（このリポジトリには Project の番号を書かないため）。Auto-add to project なら、フォーム以外（API など）で起票した Issue も追加されます。
 
-## Claude Code のスキル
+## AI エージェントのスキル
 
-この文書の手順を Claude Code に守らせるスキルを、このリポジトリに Claude Code のプラグイン `dev-flow` として置いています。スキルには手順だけを書き、決まりは書き写していません。共通の決まりはこの文書から、リポジトリごとに決める項目は各リポジトリの文書から読みます。
+この文書の手順を AI エージェント（Claude Code・Google Antigravity）に守らせるスキルを、このリポジトリにプラグイン `dev-flow` として置いています。スキルには手順だけを書き、決まりは書き写していません。共通の決まりはこの文書から、リポジトリごとに決める項目は各リポジトリの文書から読みます。
 
-| スキル | 呼び方 | 使うとき |
-|---|---|---|
-| [`issue`](skills/issue/SKILL.md) | `/dev-flow:issue` | Issue を起票する、子 Issue に分ける |
-| [`start`](skills/start/SKILL.md) | `/dev-flow:start` | 着手する（マイルストーン、作業ブランチ、ドラフト PR） |
-| [`commit`](skills/commit/SKILL.md) | `/dev-flow:commit` | コミットして push する |
-| [`ready`](skills/ready/SKILL.md) | `/dev-flow:ready` | 過不足を追記して、Ready for review にする |
+| スキル | Claude Code の呼び方 | Antigravity の呼び方 | 使うとき |
+|---|---|---|---|
+| [`issue`](skills/issue/SKILL.md) | `/dev-flow:issue` | `/issue` | Issue を起票する、子 Issue に分ける |
+| [`start`](skills/start/SKILL.md) | `/dev-flow:start` | `/start` | 着手する（マイルストーン、作業ブランチ、ドラフト PR） |
+| [`commit`](skills/commit/SKILL.md) | `/dev-flow:commit` | `/commit` | コミットして push する |
+| [`ready`](skills/ready/SKILL.md) | `/dev-flow:ready` | `/ready` | 過不足を追記して、Ready for review にする |
 
-呼び方を書かなくても、依頼に合うスキルを Claude Code が使います。
+呼び方を書かなくても、依頼に合うスキルを AI エージェントが使います。
 
-### 各リポジトリで使う
+### Claude Code で使う
 
 リポジトリの `.claude/settings.json` に次を書いて、コミットします。このリポジトリが、マーケットプレイス `kyoeissg` になります（[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)）。
 
@@ -213,9 +213,21 @@ Issue フォームと PR テンプレートは、このリポジトリに置き�
 - このリポジトリの既定のブランチにマージした変更は、マーケットプレイスを更新すると届きます（`/plugin marketplace update kyoeissg`）。公式以外のマーケットプレイスは、既定では自動で更新されません。
 - スキルが使う `CONTRIBUTING.md` は、インストールしたプラグインに含まれる版です（プラグインのルートを、このリポジトリのルートにしているため）。スキルと決まりの版は、いつも同じです。
 
+### Antigravity で使う
+
+Antigravity には独自 `marketplace.json` によるカスタムマーケットプレイスの仕組みがないため、このリポジトリをプラグイン（[`.antigravity-plugin/plugin.json`](.antigravity-plugin/plugin.json)）として GitHub URL から直接インストールします。
+
+| 使う場所 | インストールのしかた |
+|---|---|
+| 手元（CLI・Antigravity App・IDE） | Antigravity CLI で `agy plugin install https://github.com/KyoeiSSG/.github` を 1 回実行します。プラグインは `~/.gemini/config/plugins/dev-flow/` に配置され、Antigravity App にも同期されます |
+| Remote Agents（クラウド環境） | 手元で GitHub URL からインストールしたプラグインは引き継がれません。リモートで使う場合は、個人スキルとして登録するか、各リポジトリの `.agents/skills/` に配置します |
+
+- このリポジトリの既定のブランチにマージした変更を取り込むときは、`agy plugin install https://github.com/KyoeiSSG/.github` を再実行します。
+- スキルが使う `CONTRIBUTING.md` は、インストールしたプラグインに含まれる版です（プラグインのルートを、このリポジトリのルートにしているため）。スキルと決まりの版は、いつも同じです。
+
 ## リポジトリごとに決める項目
 
-次の項目は、各リポジトリの README（AI エージェント向けの決まりは AGENTS.md / CLAUDE.md）に書きます。この文書の決まりは書き写さず、この文書を参照します。Claude Code のスキル（「[Claude Code のスキル](#claude-code-のスキル)」）も、これらの項目を各リポジトリの文書から読みます。書いていない項目は、スキルがユーザーに確認します。
+次の項目は、各リポジトリの README（AI エージェント向けの決まりは AGENTS.md / CLAUDE.md）に書きます。この文書の決まりは書き写さず、この文書を参照します。AI エージェントのスキル（「[AI エージェントのスキル](#ai-エージェントのスキル)」）も、これらの項目を各リポジトリの文書から読みます。書いていない項目は、スキルがユーザーに確認します。
 
 | 項目 | 例 |
 |---|---|

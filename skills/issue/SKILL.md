@@ -20,7 +20,7 @@ description: KyoeiSSG の共通の開発フローに沿って、GitHub の Issue
 
 このスキルには手順だけを書いています。決まりは書き写していないので、始める前に次を読みます。
 
-- 共通の決まり: このプラグインの `${CLAUDE_PLUGIN_ROOT}/CONTRIBUTING.md` の「Issue」「マイルストーン」「公開リポジトリに書かないもの」（読めなければ https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md ）
+- 共通の決まり: このプラグインの `CONTRIBUTING.md`（Claude Code では `${CLAUDE_PLUGIN_ROOT}/CONTRIBUTING.md`、Antigravity ではこのスキルからの相対パス `../../CONTRIBUTING.md`）の「Issue」「マイルストーン」「公開リポジトリに書かないもの」（読めなければ https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md ）
 - リポジトリごとに決める項目: 作業するリポジトリの AGENTS.md / CLAUDE.md と、そこから参照される文書（README など）の、ラベル・Projects・マイルストーン
 
 リポジトリの文書に項目が見つからないときは、推測で決めずにユーザーに確認します。リポジトリの文書と共通の決まりが食い違うときは、どちらかに黙って従わず、食い違いを伝えて確認します。

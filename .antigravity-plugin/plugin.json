@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "dev-flow",
+  "displayName": "KyoeiSSG Dev Flow",
+  "version": "1.0.0",
+  "description": "KyoeiSSG の共通の開発フロー（CONTRIBUTING.md）の手順のスキル: Issue の起票、着手（作業ブランチとドラフト PR）、コミット、レビュー依頼",
+  "suggestedPrompts": [
+    "共通の開発フローに沿って Issue を起票して",
+    "Issue に着手して作業ブランチとドラフト PR を作って",
+    "変更をコミットして push して"
+  ],
+  "author": {
+    "name": "KyoeiSSG",
+    "url": "https://github.com/KyoeiSSG"
+  },
+  "homepage": "https://github.com/KyoeiSSG/.github/blob/main/CONTRIBUTING.md",
+  "repository": "https://github.com/KyoeiSSG/.github",
+  "keywords": [
+    "dev-flow",
+    "github",
+    "workflow",
+    "issue",
+    "pr"
+  ]
+}
